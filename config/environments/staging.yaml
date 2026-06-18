@@ -1,0 +1,5 @@
+name: staging
+base_url: https://staging-api.company.com
+auth:
+  email: perf.user@company.com
+  password: PerfPass123!

@@ -1,0 +1,50 @@
+name: Performance Testing CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  k6-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start performance stack
+        run: docker compose -f docker/docker-compose.yml up -d mock-api influxdb grafana
+
+      - name: Wait for mock API
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:8080/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Run k6 smoke scenario
+        run: |
+          mkdir -p reports
+          docker run --rm \
+            -e BASE_URL=http://localhost:8080 \
+            -e AUTH_EMAIL=perf.user@company.com \
+            -e AUTH_PASSWORD=PerfPass123! \
+            -v "$PWD/k6:/scripts" \
+            -v "$PWD/reports:/scripts/reports" \
+            --network host \
+            grafana/k6:0.54.0 \
+            run /scripts/scenarios/smoke.js
+
+      - name: Upload k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-smoke-summary
+          path: reports/smoke-summary.json
+          if-no-files-found: ignore
+
+      - name: Stop stack
+        if: always()
+        run: docker compose -f docker/docker-compose.yml down

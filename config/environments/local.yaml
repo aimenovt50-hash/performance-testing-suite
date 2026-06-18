@@ -1,0 +1,5 @@
+name: local
+base_url: http://mock-api:8080
+auth:
+  email: perf.user@company.com
+  password: PerfPass123!
