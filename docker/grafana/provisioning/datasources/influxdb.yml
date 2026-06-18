@@ -1,0 +1,15 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: true
+    jsonData:
+      version: Flux
+      organization: perf
+      defaultBucket: k6
+      tlsSkipVerify: true
+    secureJsonData:
+      token: perf-token-change-me
